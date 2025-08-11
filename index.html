@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dicas de Saúde do Dia</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #e6f2e6;
+      color: #2e4d2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      user-select: none;
+    }
+    h1 {
+      margin-bottom: 0;
+      font-weight: 700;
+      font-size: 2rem;
+      text-align: center;
+    }
+    main {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 20px;
+      max-width: 650px;
+      width: 100%;
+      margin-top: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #tip-image {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 3px 8px rgba(46,77,46,0.3);
+    }
+    #tip-text {
+      font-size: 1.2rem;
+      line-height: 1.5;
+      text-align: center;
+      white-space: pre-line;
+      min-height: 120px;
+      margin-bottom: 10px;
+    }
+    #countdown {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #3b7d3b;
+      margin-bottom: 20px;
+    }
+    #subscribe-section {
+      margin-top: 15px;
+      text-align: center;
+    }
+    #subscribe-btn, #pix-btn, #card-btn, #unlock-btn {
+      background-color: #4caf50;
+      border: none;
+      color: white;
+      padding: 12px 24px;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 0 10px #4caf50aa;
+      transition: background-color 0.3s ease;
+      user-select: none;
+      margin: 5px;
+    }
+    #subscribe-btn:hover, #pix-btn:hover, #card-btn:hover, #unlock-btn:hover {
+      background-color: #388e3c;
+    }
+    #payment-modal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    #payment-content {
+      background: white;
+      padding: 20px 30px;
+      border-radius: 12px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 0 20px #4caf5080;
+    }
+    #payment-content img {
+      max-width: 250px;
+      margin-bottom: 15px;
+    }
+    #close-modal {
+      background-color: #888;
+      margin-top: 10px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: white;
+      user-select: none;
+    }
+    #close-modal:hover {
+      background-color: #555;
+    }
+
+    /* Arquivo de dicas */
+    #archive {
+      margin-top: 30px;
+      max-width: 650px;
+      width: 100%;
+    }
+    #archive h2 {
+      text-align: center;
+      margin-bottom: 15px;
+      font-weight: 700;
+      color: #2e4d2e;
+    }
+    .tip-thumb {
+      display: inline-block;
+      width: 30%;
+      margin: 1%;
+      background: #cde5cd;
+      border-radius: 10px;
+      padding: 10px;
+      box-sizing: border-box;
+      text-align: center;
+      color: #2e4d2e;
+      font-size: 0.9rem;
+      position: relative;
+      cursor: default;
+      user-select: none;
+      box-shadow: 0 2px 6px rgba(46,77,46,0.3);
+      filter: blur(3px);
+      opacity: 0.5;
+      transition: filter 0.3s ease, opacity 0.3s ease;
+    }
+    .tip-thumb.unlocked {
+      filter: none;
+      opacity: 1;
+      cursor: default;
+    }
+    .tip-thumb .lock-overlay {
+      position: absolute;
+      top: 5px;
+      right: 8px;
+      font-size: 1rem;
+      color: #2e4d2e;
+      user-select: none;
+    }
+    /* Responsivo */
+    @media (max-width: 600px) {
+      .tip-thumb {
+        width: 45%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Dicas de Saúde do Dia</h1>
+
+  <main>
+    <img id="tip-image" src="" alt="Imagem da dica de saúde" />
+    <div id="tip-text">Carregando dica...</div>
+    <div id="countdown">Próxima dica em: 00:00:10</div>
+
+    <section id="subscribe-section">
+      <button id="pix-btn">Pagar com Pix</button>
+      <button id="card-btn">Pagar com Cartão</button>
+>
+      <button id="unlock-btn" style="display:none;">Liberar arquivo</button>
+    </section>
+  </main>
+
+  <section id="archive">
+    <h2>Arquivo de Dicas Anteriores</h2>
+    <!-- Miniaturas das dicas -->
+  </section>
+
+  <!-- Modal pagamento -->
+  <div id="payment-modal">
+    <div id="payment-content">
+      <h2 id="payment-title"></h2>
+      <img id="payment-img" src="" alt="QR Code Pix" />
+      <p id="payment-instruction"></p>
+      <button id="close-modal">Fechar</button>
+    </div>
+  </div>
+
+<script>
+  // Dicas reais com imagem e texto
+  const tips = [
+    {
+      title: "Hidratação é fundamental",
+      text: "Beber pelo menos 2 litros de água por dia ajuda a manter o corpo funcionando bem, melhora a pele e regula a temperatura corporal.",
+      img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      title: "Durma bem, viva melhor",
+      text: "Dormir de 7 a 9 horas por noite melhora a memória, a concentração e fortalece o sistema imunológico.",
+      img: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      title: "Pratique exercícios regularmente",
+      text: "Exercícios físicos aumentam a produção de endorfinas, reduzem o estresse e melhoram a saúde do coração.",
+      img: "https://images.unsplash.com/photo-1554284126-23b4b9892535?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      title: "Alimente-se com mais frutas e verduras",
+      text: "Frutas e verduras são ricas em vitaminas, minerais e fibras que ajudam a prevenir doenças e melhorar o funcionamento do organismo.",
+      img: "https://images.unsplash.com/photo-1505253210343-9a7e4c58f932?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+      title: "Controle o estresse",
+      text: "Pratique técnicas de relaxamento, como meditação e respiração profunda, para manter o equilíbrio emocional e a saúde mental.",
+      img: "https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?auto=format&fit=crop&w=800&q=80"
+    }
+  ];
+
+  // Configurações
+  const tipIntervalSeconds = 10; // para testes: 10 segundos por dica (pode ajustar para 86400 = 24h)
+
+  // Estado
+  let currentTipIndex = 0;
+  let timeLeft = tipIntervalSeconds;
+  let paid = localStorage.getItem('paid') === 'true';
+
+  // Elementos DOM
+  const tipImage = document.getElementById('tip-image');
+  const tipText = document.getElementById('tip-text');
+  const countdown = document.getElementById('countdown');
+  const pixBtn = document.getElementById('pix-btn');
+  const cardBtn = document.getElementById('card-btn');
+  const unlockBtn = document.getElementById('unlock-btn');
+  const archiveSection = document.getElementById('archive');
+  const paymentModal = document.getElementById('payment-modal');
+  const paymentTitle = document.getElementById('payment-title');
+  const paymentImg = document.getElementById('payment-img');
+  const paymentInstruction = document.getElementById('payment-instruction');
+  const closeModalBtn = document.getElementById('close-modal');
+
+  // Mostrar dica atual
+  function showTip(index) {
+    const tip = tips[index];
+    tipImage.src = tip.img;
+    tipText.textContent = `${tip.title}\n\n${tip.text}`;
+  }
+
+  // Atualiza contagem regressiva
+  function updateCountdown() {
+    let min = Math.floor(timeLeft / 60).toString().padStart(2,'0');
+    let sec = (timeLeft % 60).toString().padStart(2,'0');
+    countdown.textContent = `Próxima dica em: ${min}:${sec}`;
+  }
+
+  // Próxima dica
+  function nextTip() {
+    currentTipIndex = (currentTipIndex + 1) % tips.length;
+    showTip(currentTipIndex);
+    timeLeft = tipIntervalSeconds;
+  }
+
+  // Inicializa o site
+  function init() {
+    showTip(currentTipIndex);
+    updateCountdown();
+    if (paid) {
+      unlockContent();
+    }
+  }
+
+  // Contador de tempo para a próxima dica
+  setInterval(() => {
+    if (timeLeft > 0) {
+      timeLeft--;
+      updateCountdown();
+    } else {
+      nextTip();
+      updateCountdown();
+    }
+  }, 1000);
+
+  // Mostrar modal de pagamento Pix
+  pixBtn.onclick = () => {
+    paymentTitle.textContent = "Pague com Pix";
+    // QR Code exemplo (QR Code real teria que ser gerado dinamicamente)
+    paymentImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=pix%3A00000000000";
+    paymentInstruction.textContent = "Abra o app do seu banco, escaneie o QR Code e faça o pagamento no valor de R$ 10,00.";
+    paymentModal.style.display = "flex";
+  };
+
+  // Mostrar modal de pagamento cartão (link fake)
+  cardBtn.onclick = () => {
+    paymentTitle.textContent = "Pague com Cartão";
+    paymentImg.src = "https://cdn-icons-png.flaticon.com/512/633/633611.png";
+    paymentInstruction.innerHTML = 'Clique no botão abaixo para pagar com cartão (simulado).<br><br><a href="#" id="fake-pay-link" style="color:#4caf50; font-weight:700;">Pagar R$ 10,00</a>';
+    paymentModal.style.display = "flex";
+
+    document.getElementById('fake-pay-link').onclick = e => {
+      e.preventDefault();
+      alert("Pagamento simulado realizado com sucesso!");
+      paymentModal.style.display = "none";
+      markAsPaid();
+    };
+  };
+
+  // Fechar modal
+  closeModalBtn.onclick = () => {
+    paymentModal.style.display = "none";
+  };
+
+  // Marca usuário como pago (simulado)
+  function markAsPaid() {
+    paid = true;
+    localStorage.setItem('paid', 'true');
+    unlockContent();
+  }
+
+  // Libera o conteúdo pago
+  function unlockContent() {
+    unlockBtn.style.display = "inline-block";
+    pixBtn.style.display = "none";
+    cardBtn.style.display = "none";
+    countdown.style.display = "none";
+  }
+
+  // Botão para liberar arquivo pago
+  unlockBtn.onclick = () => {
+    alert("Aqui estaria o arquivo com dicas completas liberado para você!");
+    // Poderia mostrar um link real ou conteúdo bloqueado aqui
+  };
+
+  // Mostrar dicas anteriores no arquivo (miniaturas)
+  function showArchive() {
+    archiveSection.innerHTML = '<h2>Arquivo de Dicas Anteriores</h2>';
+    tips.forEach((tip, i) => {
+      const tipDiv = document.createElement('div');
+      tipDiv.className = 'tip-thumb';
+      if(paid) tipDiv.classList.add('unlocked');
+      tipDiv.innerHTML = `
+        <strong>${tip.title}</strong>
+        <div class="lock-overlay">${paid ? '' : '🔒'}</div>
+      `;
+      archiveSection.appendChild(tipDiv);
+    });
+  }
+
+  init();
+  showArchive();
+
+</script>
+</body>
+</html>
